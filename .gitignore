@@ -1,0 +1,22 @@
+# Ambiente virtual
+venv/
+.venv/
+
+# Credenciais (NUNCA publicar)
+.env
+
+# Banco de dados local
+data/*.db
+data/*.sqlite3
+
+# Cache do Python
+__pycache__/
+*.pyc
+
+# Cache de testes
+.pytest_cache/
+
+# Arquivos de editor/sistema
+.vscode/
+.idea/
+.DS_Store
