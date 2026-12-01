@@ -93,3 +93,11 @@ def get_price_history(product_id: int, limit: int = 50) -> list[dict]:
             (product_id, limit),
         ).fetchall()
     return [dict(row) for row in rows]
+
+def set_last_notified_price(product_id: int, price: float | None) -> None:
+    """Guarda o último preço notificado. Use None para zerar o registro."""
+    with get_db() as conn:
+        conn.execute(
+            "UPDATE products SET last_notified_price = ? WHERE id = ?",
+            (price, product_id),
+        )

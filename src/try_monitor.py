@@ -28,7 +28,8 @@ def main() -> None:
         if not r.ok:
             print(f"[{r.product_id}] {r.product_name}: ERRO -> {r.error}")
         elif r.target_reached:
-            print(f"[{r.product_id}] {r.product_name}: {r.current_price:.2f} (alvo {r.target_price:.2f}) -> ALVO ATINGIDO")
+            aviso = "NOTIFICADO no Telegram" if r.notified else "já notificado antes"
+            print(f"[{r.product_id}] {r.product_name}: {r.current_price:.2f} (alvo {r.target_price:.2f}) -> ALVO ATINGIDO, {aviso}")
         else:
             print(f"[{r.product_id}] {r.product_name}: {r.current_price:.2f} (alvo {r.target_price:.2f}) -> acima do alvo")
 

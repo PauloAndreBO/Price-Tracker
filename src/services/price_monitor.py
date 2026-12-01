@@ -1,8 +1,9 @@
-"""Verificação de preços: consulta, histórico e comparação com o alvo."""
+"""Verificação de preços: consulta, histórico, comparação e alertas."""
 
 import logging
 from dataclasses import dataclass
 
+from src.notifications.telegram import NotificationError, send_message
 from src.scraper.base_scraper import ScraperError
 from src.scraper.registry import get_scraper
 from src.services import product_service
@@ -19,6 +20,7 @@ class CheckResult:
     target_price: float
     current_price: float | None = None
     target_reached: bool = False
+    notified: bool = False
     error: str | None = None
 
     @property
@@ -31,8 +33,53 @@ def is_target_reached(current_price: float, target_price: float) -> bool:
     return current_price <= target_price
 
 
+def should_notify(
+    current_price: float, target_price: float, last_notified_price: float | None
+) -> bool:
+    """Decide se vale enviar um alerta, evitando repetições.
+
+    Notifica se o alvo foi atingido E (nunca houve aviso OU o preço
+    caiu abaixo do último preço avisado).
+    """
+    if not is_target_reached(current_price, target_price):
+        return False
+    if last_notified_price is None:
+        return True
+    return current_price < last_notified_price
+
+
+def build_message(product: dict, price: float) -> str:
+    """Monta o texto do alerta."""
+    return (
+        "🔔 Alvo atingido!\n\n"
+        f"{product['name']}\n"
+        f"Preço atual: {price:.2f}\n"
+        f"Seu alvo: {product['target_price']:.2f}\n\n"
+        f"{product['url']}"
+    )
+
+
+def _notify_if_needed(product: dict, result: CheckResult) -> None:
+    """Envia o alerta se a regra permitir e atualiza o registro anti-repetição."""
+    price = result.current_price
+    last_notified = product["last_notified_price"]
+
+    if should_notify(price, product["target_price"], last_notified):
+        try:
+            send_message(build_message(product, price))
+        except NotificationError as erro:
+            # Não marcamos como notificado: a próxima verificação tenta de novo
+            logger.error("Falha ao notificar '%s': %s", product["name"], erro)
+            return
+        product_service.set_last_notified_price(product["id"], price)
+        result.notified = True
+    elif not result.target_reached and last_notified is not None:
+        # Preço voltou acima do alvo: zera, para avisar de novo numa próxima queda
+        product_service.set_last_notified_price(product["id"], None)
+
+
 def check_product(product: dict) -> CheckResult:
-    """Consulta o preço de um produto, grava no histórico e compara com o alvo."""
+    """Consulta o preço, grava no histórico, compara com o alvo e notifica."""
     result = CheckResult(
         product_id=product["id"],
         product_name=product["name"],
@@ -56,6 +103,7 @@ def check_product(product: dict) -> CheckResult:
             "Alvo atingido: '%s' está a %.2f (alvo %.2f)",
             product["name"], price, product["target_price"],
         )
+    _notify_if_needed(product, result)
     return result
 
 
