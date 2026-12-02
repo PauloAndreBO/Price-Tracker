@@ -6,7 +6,7 @@ venv/
 .env
 
 # Banco de dados local
-data/*.db
+data/*.dbg
 data/*.sqlite3
 data/
 
@@ -21,3 +21,4 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
+data/
