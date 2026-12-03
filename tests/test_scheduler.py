@@ -1,4 +1,3 @@
-
 """Testes do agendador (sem rede, sem banco, sem esperar tempo real)."""
 
 import pytest
@@ -58,3 +57,15 @@ def test_run_cycle_survives_unexpected_error(monkeypatch):
 def test_start_rejects_invalid_interval():
     with pytest.raises(ValueError):
         scheduler.start(0)
+
+
+def test_summarize_cycle_conta_falhas_de_notificacao():
+    results = [
+        _result(current_price=40.0, target_reached=True, notify_error="Telegram fora do ar"),
+        _result(current_price=60.0),
+    ]
+
+    summary = scheduler.summarize_cycle(results)
+
+    assert summary.notify_failures == 1
+    assert summary.errors == 0  # o preço foi consultado: não é erro de consulta

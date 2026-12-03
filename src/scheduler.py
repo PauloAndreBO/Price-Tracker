@@ -1,4 +1,3 @@
-
 """Agendamento: executa as verificações de preço em intervalos regulares."""
 
 import logging
@@ -8,8 +7,6 @@ from dataclasses import dataclass
 import schedule
 
 from src.config import settings
-from src.config.logging_config import setup_logging
-from src.database.models import init_db
 from src.services.price_monitor import CheckResult, check_all_products
 
 logger = logging.getLogger(__name__)
@@ -20,12 +17,14 @@ class CycleSummary:
     """Resumo de um ciclo de verificação.
 
     `checked` é o total de produtos processados (inclui os que deram erro).
+    `errors` conta falhas de consulta; `notify_failures` conta falhas de envio.
     """
 
     checked: int = 0
     targets_reached: int = 0
     notified: int = 0
     errors: int = 0
+    notify_failures: int = 0
 
 
 def summarize_cycle(results: list[CheckResult]) -> CycleSummary:
@@ -35,6 +34,7 @@ def summarize_cycle(results: list[CheckResult]) -> CycleSummary:
         targets_reached=sum(1 for r in results if r.target_reached),
         notified=sum(1 for r in results if r.notified),
         errors=sum(1 for r in results if not r.ok),
+        notify_failures=sum(1 for r in results if r.notify_error),
     )
 
 
@@ -54,11 +54,12 @@ def run_cycle() -> CycleSummary | None:
     summary = summarize_cycle(results)
     logger.info(
         "Ciclo concluído: %d verificado(s), %d alvo(s) atingido(s), "
-        "%d notificado(s), %d erro(s)",
+        "%d notificado(s), %d erro(s), %d falha(s) de notificação",
         summary.checked,
         summary.targets_reached,
         summary.notified,
         summary.errors,
+        summary.notify_failures,
     )
     return summary
 
@@ -88,10 +89,3 @@ def start(interval_minutes: int | None = None) -> None:
             time.sleep(1)
     except KeyboardInterrupt:
         logger.info("Monitoramento encerrado pelo usuário (Ctrl+C).")
-
-
-if __name__ == "__main__":
-    # Entrada temporária; na Etapa 7 isso passa a ser um comando do main.py
-    setup_logging()
-    init_db()
-    start()

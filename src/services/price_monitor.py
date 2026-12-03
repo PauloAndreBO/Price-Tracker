@@ -22,6 +22,7 @@ class CheckResult:
     target_reached: bool = False
     notified: bool = False
     error: str | None = None
+    notify_error: str | None = None
 
     @property
     def ok(self) -> bool:
@@ -70,6 +71,7 @@ def _notify_if_needed(product: dict, result: CheckResult) -> None:
         except NotificationError as erro:
             # Não marcamos como notificado: a próxima verificação tenta de novo
             logger.error("Falha ao notificar '%s': %s", product["name"], erro)
+            result.notify_error = str(erro)
             return
         product_service.set_last_notified_price(product["id"], price)
         result.notified = True
