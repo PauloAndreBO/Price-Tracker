@@ -1,6 +1,8 @@
 # Price Tracker
 
-Monitora o preço de produtos em lojas virtuais, guarda o histórico em SQLite e avisa pelo Telegram quando o preço chega ao valor que você definiu.
+Fiz este projeto para praticar Python do jeito que se trabalha de verdade: código separado em camadas, testes automatizados e scraping que respeita as regras de cada site. 
+
+Ele acompanha o preço de produtos, guarda o histórico e me avisa no Telegram quando chega no valor que defini.
 
 Projeto de portfólio desenvolvido por **Paulo André (Pea)** para praticar Python com uma arquitetura em camadas, testes automatizados e boas práticas de scraping.
 
