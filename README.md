@@ -6,8 +6,7 @@ Ele acompanha o preço de produtos, guarda o histórico e me avisa no Telegram q
 
 Projeto de portfólio desenvolvido por **Paulo André (Pea)** para praticar Python com uma arquitetura em camadas, testes automatizados e boas práticas de scraping.
 
-<!-- Espaço para um print ou GIF do terminal (ex.: docs/demo.gif):
-![Demonstração](docs/demo.gif) -->
+![Demonstração do Price Tracker](docs/demo.gif)
 
 ## O que faz
 
