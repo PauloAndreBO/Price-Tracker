@@ -33,6 +33,7 @@ pip install -r requirements.txt
 ```
 
 No Linux ou macOS, a ativação do ambiente virtual é `source .venv/bin/activate`.
+Se o PowerShell bloquear a ativação (erro de política de execução), rode antes `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`.
 
 ## Configuração
 
