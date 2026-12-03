@@ -63,6 +63,8 @@ O `.env` nunca vai para o Git. Sem o token e o chat id, o programa funciona norm
 python -m scripts.get_chat_id
 ```
 
+Se aparecer `ConnectTimeout`, a sua rede (ex.: computador corporativo) pode estar bloqueando `api.telegram.org`. Tente em outra rede.
+
 ## Uso
 
 Todos os comandos rodam a partir da raiz do projeto, com o ambiente virtual ativo:
