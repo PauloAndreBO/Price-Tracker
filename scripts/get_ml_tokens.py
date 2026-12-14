@@ -3,7 +3,6 @@
     python -m scripts.get_ml_tokens
 """
 
-import json
 import secrets
 import sys
 import time
@@ -12,6 +11,7 @@ from urllib.parse import parse_qs, urlencode, urlparse
 import requests
 
 from src.config import settings
+from src.scraper.ml_auth import build_token_record, save_tokens
 
 AUTH_URL = "https://auth.mercadolivre.com.br/authorization"
 TOKEN_URL = "https://api.mercadolibre.com/oauth/token"
@@ -69,36 +69,13 @@ def exchange_code(code: str) -> dict:
     return response.json()
 
 
-def build_token_record(payload: dict, now: float | None = None) -> dict:
-    """Converte a resposta da API no registro que guardamos em arquivo."""
-    if "refresh_token" not in payload:
-        raise ValueError(
-            "A resposta não trouxe refresh_token. Confira se o app tem "
-            "'Acesso offline (Offline Access)' ativado."
-        )
-    now = time.time() if now is None else now
-    return {
-        "access_token": payload["access_token"],
-        "refresh_token": payload["refresh_token"],
-        "expires_at": now + int(payload["expires_in"]),
-        "user_id": payload.get("user_id"),
-        "scope": payload.get("scope", ""),
-    }
-
-
-def save_tokens(record: dict) -> None:
-    path = settings.ML_TOKEN_PATH
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(record, indent=2), encoding="utf-8")
-
-
 def main() -> int:
     faltando = [
         nome
         for nome in ("ML_CLIENT_ID", "ML_CLIENT_SECRET", "ML_REDIRECT_URI")
         if not getattr(settings, nome) or getattr(settings, nome).startswith("seu_")
     ]
-    if faltando:    
+    if faltando:
         print(f"Erro: preencha com valores reais no .env: {', '.join(faltando)}")
         return 1
 
@@ -124,7 +101,7 @@ def main() -> int:
     horas = (record["expires_at"] - time.time()) / 3600
     print(f"\nTokens salvos em {settings.ML_TOKEN_PATH}")
     print(f"Usuário: {record['user_id']} | escopos: {record['scope']}")
-    print(f"O access token vale por cerca de {horas:.1f} h (a renovação é a 9.3).")
+    print(f"O access token vale por cerca de {horas:.1f} h e é renovado sozinho.")
     return 0
 
 
