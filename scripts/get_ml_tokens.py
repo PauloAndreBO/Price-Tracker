@@ -98,7 +98,7 @@ def main() -> int:
         for nome in ("ML_CLIENT_ID", "ML_CLIENT_SECRET", "ML_REDIRECT_URI")
         if not getattr(settings, nome) or getattr(settings, nome).startswith("seu_")
     ]
-    if faltando:
+    if faltando:    
         print(f"Erro: preencha com valores reais no .env: {', '.join(faltando)}")
         return 1
 
