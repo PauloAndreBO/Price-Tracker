@@ -3,6 +3,7 @@
 from urllib.parse import urlparse
 
 from src.scraper.base_scraper import BaseScraper, ScraperError
+from src.scraper.mercado_livre_scraper import MercadoLivreScraper
 from src.scraper.practice_scraper import PracticeScraper
 
 
@@ -13,6 +14,8 @@ class UnsupportedStoreError(ScraperError):
 # domínio -> classe do scraper. Novas lojas entram aqui.
 SCRAPERS: dict[str, type[BaseScraper]] = {
     "books.toscrape.com": PracticeScraper,
+    "produto.mercadolivre.com.br": MercadoLivreScraper,
+    "mercadolivre.com.br": MercadoLivreScraper,  # cobre também o www.
 }
 
 
