@@ -3,6 +3,8 @@
 import argparse
 import sys
 
+from src.scraper.base_scraper import ScraperError
+from src.scraper.registry import get_scraper
 from src import scheduler
 from src.config.logging_config import setup_logging
 from src.database.models import init_db
@@ -31,9 +33,12 @@ def _find_product(product_id: int):
 
 def cmd_add(args: argparse.Namespace) -> int:
     # Recusa lojas sem scraper antes de gravar (evita produtos que nunca serão verificados)
+        # Recusa lojas sem scraper e links que a loja não consegue consultar,
+    # antes de gravar (evita produtos que nunca serão verificados)
     try:
-        get_scraper(args.url)
-    except UnsupportedStoreError as erro:
+        scraper = get_scraper(args.url)
+        scraper.validate_url(args.url)
+    except ScraperError as erro:
         print(f"Erro: {erro}")
         return 1
     try:
