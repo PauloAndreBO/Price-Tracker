@@ -32,9 +32,11 @@ def _find_product(product_id: int):
 
 
 def cmd_add(args: argparse.Namespace) -> int:
+   
     # Recusa lojas sem scraper antes de gravar (evita produtos que nunca serão verificados)
         # Recusa lojas sem scraper e links que a loja não consegue consultar,
     # antes de gravar (evita produtos que nunca serão verificados)
+    
     try:
         scraper = get_scraper(args.url)
         scraper.validate_url(args.url)
