@@ -43,3 +43,6 @@ def test_dominio_do_mercado_livre_devolve_o_scraper_dele():
 
 def test_mercado_livre_com_www_tambem_funciona():
     assert isinstance(get_scraper("https://www.mercadolivre.com.br/x/MLB-123456789-y"), MercadoLivreScraper)
+
+def test_scraper_de_html_aceita_qualquer_url_da_loja():
+    assert PracticeScraper().validate_url("https://books.toscrape.com/qualquer") is None

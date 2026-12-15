@@ -57,3 +57,25 @@ def test_historico_de_produto_inexistente(monkeypatch, capsys):
 
     assert codigo == 1
     assert "não existe produto" in capsys.readouterr().out
+
+def test_cadastrar_recusa_link_de_catalogo_do_mercado_livre(monkeypatch, capsys):
+    def nao_deveria_gravar(*args, **kwargs):
+        raise AssertionError("não deveria gravar no banco")
+
+    monkeypatch.setattr(main.product_service, "add_product", nao_deveria_gravar)
+    url = "https://www.mercadolivre.com.br/controle-xbox/p/MLB16268158"
+
+    codigo = main.cmd_add(_parse("cadastrar", "Controle", url, "300"))
+
+    assert codigo == 1
+    assert "catálogo" in capsys.readouterr().out
+
+
+def test_cadastrar_aceita_anuncio_do_mercado_livre(monkeypatch, capsys):
+    monkeypatch.setattr(main.product_service, "add_product", lambda name, url, target: 7)
+    url = "https://produto.mercadolivre.com.br/MLB-1828680414-controle-_JM"
+
+    codigo = main.cmd_add(_parse("cadastrar", "Controle", url, "300"))
+
+    assert codigo == 0
+    assert "id 7" in capsys.readouterr().out

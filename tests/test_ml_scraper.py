@@ -158,3 +158,10 @@ def test_falha_do_token_e_propagada(monkeypatch):
 
     with pytest.raises(MercadoLivreAuthError):
         ml.MercadoLivreScraper().get_price(URL)
+
+def test_validate_url_aceita_anuncio_e_recusa_catalogo():
+    scraper = ml.MercadoLivreScraper()
+
+    assert scraper.validate_url(URL) is None
+    with pytest.raises(InvalidItemUrlError):
+        scraper.validate_url("https://www.mercadolivre.com.br/x/p/MLB16268158")
