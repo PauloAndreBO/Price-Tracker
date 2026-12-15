@@ -103,6 +103,13 @@ class BaseScraper(ABC):
     def extract_price(self, soup: BeautifulSoup) -> float:
         """Extrai o preço do HTML. Cada loja implementa a sua versão."""
 
+    def validate_url(self, url: str) -> None:
+        """Confere se a URL serve a este scraper (usado ao cadastrar um produto).
+
+        O padrão aceita qualquer URL da loja. Scrapers mais exigentes sobrescrevem
+        e levantam ScraperError se a URL não puder ser consultada.
+        """
+
     def get_price(self, url: str) -> float:
         """Fluxo completo: baixar a página e extrair o preço."""
         logger.info("Consultando preço em %s", url)

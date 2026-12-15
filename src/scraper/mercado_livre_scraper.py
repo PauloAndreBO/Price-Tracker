@@ -64,6 +64,9 @@ class MercadoLivreScraper(BaseScraper):
     def extract_price(self, soup: BeautifulSoup) -> float:
         raise NotImplementedError("O Mercado Livre é consultado pela API, não por HTML.")
 
+    def validate_url(self, url: str) -> None:
+        extract_item_id(url)  # levanta InvalidItemUrlError se não for um anúncio
+    
     def get_price(self, url: str) -> float:
         item_id = extract_item_id(url)
         logger.info("Consultando preço do anúncio %s na API do Mercado Livre", item_id)
